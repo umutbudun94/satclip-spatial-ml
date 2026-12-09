@@ -1,0 +1,45 @@
+# SatCLIP Spatial ML — Locked Experiment Protocol
+
+project:
+  name: satclip-spatial-ml
+  seeds: [42, 123, 2025]
+
+datasets:
+  california_housing:
+    target: MedHouseVal
+    lat_col: Latitude
+    lon_col: Longitude
+    spatial_grid: [5, 5]          # 5x5 geographic blocks
+    buffer_km: 25.0               # Exclusion buffer around test block boundaries
+    max_tabpfn_train: 2048        # Fair small-data budget for TabPFN v2 comparison
+
+  turkey_climate:
+    target: annual_solar_kwh_m2   # Real annual solar radiation (kWh/m^2) across Turkish districts via Open-Meteo
+    lat_col: Latitude
+    lon_col: Longitude
+    spatial_grid: [4, 6]          # 4x6 geographic blocks covering Turkey
+    buffer_km: 35.0               # Exclusion buffer around test block boundaries
+    max_tabpfn_train: 500
+
+satclip:
+  checkpoints:
+    L40: microsoft/SatCLIP-ViT16-L40
+    L10: microsoft/SatCLIP-ViT16-L10
+  default_resolution: L40
+  batch_size: 512
+
+conformal:
+  alpha: 0.10                     # Target 90% marginal prediction interval coverage
+  calibration_fraction: 0.20
+
+evaluation:
+  ablation_modes:
+    - no_coords
+    - raw_coords
+    - satclip_only
+    - satclip_plus_features
+  models:
+    - ridge
+    - hist_gbdt
+    - catboost
+    - tabpfn_v2
