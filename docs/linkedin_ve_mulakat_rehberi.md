@@ -26,15 +26,15 @@ Ardından iki takip deneyi daha kurdum:
 
 Sonuç olarak büyük bir foundation model eklemek her zaman daha iyi skor getirmiyor; değerlendirme protokolü dürüst kurulmadığında sadece daha ikna edici bir aşırı öğrenme üretiyor.
 
-Kod, tekrar üretilebilir Colab defteri ve tüm deney tabloları GitHub'da: `[GitHub Linki]`
+Kod, tekrar üretilebilir Colab defteri ve tüm deney tabloları GitHub'da: https://github.com/umutbudun94/satclip-spatial-ml
 
 #MachineLearning #DataScience #SpatialML #SatCLIP #TabPFN #ConformalPrediction
 
 ---
 
 ## Paylaşım Görseli Sırası (2 Görsel Yeterli — Temiz ve Ciddi)
-1. **1. Görsel:** `turkey_leakage_bar.html` ekran görüntüsü (Mavi Rastgele CV vs Kırmızı Mekânsal Blok CV — tek bakışta tezi kanıtlıyor).
-2. **2. Görsel:** Yan yana eşit zoom'lu Türkiye hata haritası (`turkey_satclip_comparison_map.html`).
+1. **1. Görsel:** [`docs/img/leakage_bar.png`](img/leakage_bar.png) (`turkey_leakage_bar.html` ekran görüntüsü) (Mavi Rastgele CV vs Kırmızı Mekânsal Blok CV — tek bakışta tezi kanıtlıyor).
+2. **2. Görsel:** [`docs/img/error_map.png`](img/error_map.png) — yan yana eşit zoom'lu Türkiye hata haritası.
 
 ---
 
