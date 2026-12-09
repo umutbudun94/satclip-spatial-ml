@@ -77,6 +77,16 @@ Hiçbir uydu görüntüsü indirmeden yalnızca `(enlem, boylam)` koordinatları
 2. **Küçük Veride Boyut Etkisi ($p > n$ Hipotezi):** Eğitimde ~95 nokta varken 256 boyutlu `SatCLIP L40` vektörü bu bölünmede sert bir genelleme kaybı yaşadı; **RMSE (31.33) ve R² (+0.667) açısından en iyi sonucu TabPFN v2 + ham koordinatlar** (0.18 sn), **MAE (27.43) açısından en düşük hatayı ise CatBoost + ham koordinatlar** verdi.
 3. **Mekânsal Kayma ve Conformal Kapsama:** Rastgele bölünmede %90 hedefini aşan Split Conformal kapsaması, yeni coğrafi bloklara geçildiğinde `TabPFN v2 + SatCLIP` için **%76.3**'e geriledi (bu düşüş coğrafi dağılım kaymasıyla tutarlıdır; kesin nedensel ayrım çoklu bölünme gerektirir).
 
+### 1.3. Görseller (Colab çıktısı)
+
+![Rastgele CV vs Mekânsal Blok CV — MAE](docs/img/leakage_bar.png)
+
+*Mavi: rastgele bölünme, kırmızı: 35 km tamponlu mekânsal blok holdout. Rastgele bölünmede en düşük hatayı veren SatCLIP modları, mekânsal testte en çok bozulan modlar oluyor. (Ridge `satclip_only` çubuğu ölçeğin dışına taşıyor.)*
+
+![TabPFN v2 mekânsal test hatası: ham koordinat vs SatCLIP](docs/img/error_map.png)
+
+*Aynı renk ölçeğinde TabPFN v2 mekânsal test hataları. SatCLIP'li modelde en büyük hatalar (Gümüşhane, Bayburt) Doğu Karadeniz'in iç kesiminde toplanıyor.*
+
 ---
 
 ## Deney 2: Tedavi Deneyi — Türkiye Mekânsal Holdout'ta `L10` vs `L40` + Sızıntısız PCA
