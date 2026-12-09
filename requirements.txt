@@ -1,0 +1,24 @@
+# Core scientific & ML stack
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.12.0
+scikit-learn>=1.5.0
+catboost>=1.2.7
+pyarrow>=16.0.0
+pyyaml>=6.0.1
+requests>=2.31.0
+tabulate>=0.9.0
+einops>=0.8.0
+
+# Foundation models & uncertainty quantification
+torch>=2.2.0
+huggingface-hub>=0.24.0
+tabpfn>=2.0.0
+mapie>=0.9.0
+
+# Interactive map demo & visualization
+plotly>=5.22.0
+streamlit>=1.37.0
+
+# Testing
+pytest>=8.2.0
