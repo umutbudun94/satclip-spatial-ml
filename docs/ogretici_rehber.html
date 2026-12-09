@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adres Değil Manzara — Sıfırdan İnteraktif ML Öğretici Rehber</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-light: #273549;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #fb7185;
+    --amber: #fbbf24;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 32px;
+    margin-bottom: 28px; position: relative;
+  }
+  h1 { margin: 0 0 10px; font-size: 2rem; color: #f8fafc; }
+  h2 { color: var(--accent); margin-top: 36px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  h3 { color: var(--accent2); margin-top: 22px; }
+  .subtitle { color: var(--muted); font-size: 1.05rem; margin: 0 0 18px; }
+  .btn-print {
+    background: var(--accent); color: #0f172a; border: none; padding: 10px 18px;
+    border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+  }
+  .btn-print:hover { filter: brightness(1.1); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 24px; margin: 18px 0;
+  }
+  .analogy {
+    background: rgba(56, 189, 248, 0.08); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 14px 0;
+  }
+  .warn {
+    background: rgba(251, 113, 133, 0.09); border-left: 4px solid var(--red);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 14px 0;
+  }
+  .good {
+    background: rgba(52, 211, 153, 0.09); border-left: 4px solid var(--green);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 14px 0;
+  }
+  .term-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .term-box {
+    background: var(--card-light); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .term-box strong { color: var(--amber); display: block; margin-bottom: 4px; font-size: 1.02rem; }
+  .sim-box {
+    background: #131c2e; border: 1px solid var(--accent);
+    border-radius: 14px; padding: 20px; margin: 22px 0;
+  }
+  .sim-controls {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    margin-bottom: 14px; background: var(--card); padding: 12px 16px; border-radius: 10px;
+  }
+  .sim-controls label { font-size: 0.92rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .sim-controls button {
+    background: var(--card-light); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 7px; cursor: pointer; font-weight: 600;
+  }
+  .sim-controls button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  canvas { width: 100%; max-width: 100%; background: #0b1220; border-radius: 10px; border: 1px solid var(--border); display: block; }
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric-pill {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; text-align: center;
+  }
+  .metric-pill .val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+  .metric-pill .lbl { font-size: 0.8rem; color: var(--muted); }
+  details {
+    background: var(--card-light); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; margin: 10px 0; cursor: pointer;
+  }
+  summary { font-weight: 700; color: #f8fafc; font-size: 1.02rem; }
+  details p { margin: 10px 0 2px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+  th { background: var(--card-light); color: var(--accent); }
+  code { background: #0b1220; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; font-size: 0.9em; }
+
+  @media print {
+    body { background: #ffffff; color: #111827; }
+    header, .card, .sim-box, .term-box, details, .metric-pill {
+      background: #ffffff !important; color: #111827 !important; border-color: #cbd5e1 !important;
+      break-inside: avoid;
+    }
+    h1, h2, h3, summary, .term-box strong { color: #0f172a !important; }
+    .btn-print, .sim-controls { display: none !important; }
+    details[open] p, details p { display: block !important; color: #1f2937 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>🌍 Adres Değil Manzara — Sıfırdan İnteraktif ML Rehberi</h1>
+  <p class="subtitle">
+    Bu rehber, <strong>SatCLIP + TabPFN v2 + Conformal Prediction</strong> projesindeki her bir kavramı,
+    hiçbir şeyi ezberlemeden, günlük hayattan benzetmeler ve <strong>canlı simülasyonlarla</strong> anlaman için hazırlandı.
+  </p>
+  <button class="btn-print" onclick="window.print()">🖨️ PDF Olarak Kaydet / Yazdır</button>
+</header>
+
+<!-- BÖLÜM 1 -->
+<h2>1. Büyük Resim: Bu Projede Tam Olarak Ne Yapıyoruz?</h2>
+<div class="card">
+  <p>
+    Elimizde Türkiye'nin 81 ilinden (ve çevresinden) <strong>162 gerçek nokta</strong> var. Her nokta için
+    enlem-boylam (<code>Latitude, Longitude</code>), rakım, sıcaklık, yağış, rüzgâr ve o noktanın
+    <strong>yıllık güneş enerjisi potansiyeli (<code>annual_solar_kwh_m2</code>)</strong> biliniyor.
+  </p>
+  <p>
+    <strong>Sorumuz şu:</strong> Hiç ölçüm istasyonumuzun olmadığı <em>yeni bir şehir / bölge</em> verildiğinde,
+    oradaki güneş enerjisi potansiyelini (veya 2. veri setimiz California Housing'de konut değerini) ne kadar doğru tahmin edebiliriz —
+    ve modelimiz <em>"burada emin değilim"</em> diyebilir mi?
+  </p>
+  <div class="analogy">
+    <strong>💡 Günlük Hayat Benzetmesi:</strong><br>
+    Bir emlakçıya sadece <code>(41.0082, 28.9784)</code> koordinatını verirsen bu sadece bir <strong>adrestir</strong>.
+    Ama ona o koordinatın uydudan çekilmiş fotoğrafının özetini (deniz kıyısı mı, dağlık mı, kurak ova mı, sıkı şehirleşme mi?)
+    verirsen ona <strong>manzarayı</strong> vermiş olursun. İşte <strong>SatCLIP</strong>, tek bir uydu fotoğrafı indirmeden
+    koordinatı o manzaranın 256 sayılık özetine (<em>embedding</em>) çevirir!
+  </div>
+</div>
+
+<!-- BÖLÜM 2 -->
+<h2>2. Temel Kavramlar Sözlüğü (Sıfırdan, Jargonsuz)</h2>
+<div class="term-grid">
+  <div class="term-box">
+    <strong>Embedding (Gömme Vektörü)</strong>
+    Karmaşık bir şeyi (bir şehir, bir uydu fotoğrafı) bilgisayarın anlayabileceği sabit uzunlukta sayı dizisine (örn. 256 sayı) çevirmektir. Birbirine benzeyen yerlerin sayıları da birbirine yakın olur (Rize ↔ Trabzon benzerliği 0.99!).
+  </div>
+  <div class="term-box">
+    <strong>SatCLIP (AAAI 2025, Microsoft)</strong>
+    Dünyadaki milyonlarca Sentinel-2 uydu fotoğrafı ile koordinatları eşleştirerek önceden eğitilmiş bir model. Biz sadece minik <em>konum kodlayıcısını</em> kullanıyoruz: koordinatı ver → 256 sayılık uydu özeti al.
+  </div>
+  <div class="term-box">
+    <strong>L10 vs L40 (Küresel Harmonikler)</strong>
+    Dünyayı matematiksel dalgalarla kodlama çözünürlüğü. <code>L10</code> daha pürüzsüz ve genel manzarayı görür; <code>L40</code> çok ince yerel detayları görür (ama az veride ezbere kaçabilir!).
+  </div>
+  <div class="term-box">
+    <strong>TabPFN v2 (Nature 2025)</strong>
+    "Tablo verisinin ChatGPT'si." Milyonlarca yapay tabloda önceden eğitildiği için küçük veride (<code>&lt;10.000</code> satır) saatlerce eğitim/tuning yapmadan tek seferde (<em>In-Context Learning</em>) tahmin üretir.
+  </div>
+  <div class="term-box">
+    <strong>MAE ve RMSE</strong>
+    <strong>MAE:</strong> Ortalama mutlak hata (örn. ortalama 27 kWh/m² yanılıyoruz). <strong>RMSE:</strong> Büyük hataları daha ağır cezalandıran hata ölçüsü. İkisi de <em>düşük</em> oldukça iyidir.
+  </div>
+  <div class="term-box">
+    <strong>R² (Ve Neden Eksi Çıkar?!)</strong>
+    <code>R² = 1.0</code> kusursuz tahmin, <code>R² = 0.0</code> "her şehre sadece Türkiye ortalamasını söylemek" demektir. <strong>R² eksi çıkarsa</strong> (örn. <code>-2.15</code>), modelin ortalama söylemekten bile daha kötü saçmaladığı anlamına gelir!
+  </div>
+  <div class="term-box">
+    <strong>Spatial Leakage (Mekânsal Sızıntı)</strong>
+    Konya'yı eğitimde, 20 km yanındaki Konya_1'i testte kullanmaktır. Model genel kuralı öğrenmez, yan komşusunu kopyalar ve sahte <code>R² = 0.98</code> üretir.
+  </div>
+  <div class="term-box">
+    <strong>Boyut Laneti (p &gt; n) &amp; PCA</strong>
+    Eğitimde ~95 satır (<code>n</code>) varken modele 256 sütun (<code>p</code>) verirsen model gürültüyü ezberler. <strong>PCA</strong>, 256 sütundaki en önemli bilgiyi 4–16 sütuna sıkıştırarak bu ezberi azaltır.
+  </div>
+  <div class="term-box">
+    <strong>Conformal Prediction (α, q̂, Coverage)</strong>
+    Tek bir sayı ("1650 kWh") yerine <strong>güven aralığı</strong> ("1650 ± 85 kWh") verir. <code>α = 0.10</code> demek "gerçek değerin %90 ihtimalle bu aralıkta kalmasını hedefliyorum" demektir.
+  </div>
+</div>
+
+<!-- BÖLÜM 3: SİMÜLASYON 1 -->
+<h2>3. İnteraktif Simülasyon 1: Mekânsal Veri Sızıntısı Laboratuvarı</h2>
+<div class="sim-box">
+  <p style="margin-top:0">
+    Aşağıdaki haritada <strong>Rastgele Bölünme</strong> ile <strong>Mekânsal Blok Bölünmesi</strong> arasındaki farkı canlı gör.
+    <strong>Tampon (Buffer)</strong> kaydırıcısını oynatarak test sınırına yakın eğitim noktalarının nasıl çıkarıldığını izle!
+  </p>
+  <div class="sim-controls">
+    <button id="btnRand" class="active" onclick="setSplitMode('random')">Rastgele CV (Sızıntılı!)</button>
+    <button id="btnSpatial" onclick="setSplitMode('spatial')">Mekânsal Blok CV (Dürüst)</button>
+    <label>Tampon Mesafesi: <input type="range" id="bufSlider" min="0" max="80" value="35" oninput="drawSim1()"> <span id="bufVal">35 km</span></label>
+  </div>
+  <canvas id="sim1Canvas" width="880" height="320"></canvas>
+  <div class="metrics-row">
+    <div class="metric-pill"><div class="val" id="s1Train">-</div><div class="lbl">Eğitim Noktası (Mavi)</div></div>
+    <div class="metric-pill"><div class="val" id="s1Drop" style="color:var(--amber)">-</div><div class="lbl">Tamponda Çıkarılan (Gri)</div></div>
+    <div class="metric-pill"><div class="val" id="s1Test" style="color:var(--red)">-</div><div class="lbl">Test Noktası (Kırmızı)</div></div>
+    <div class="metric-pill"><div class="val" id="s1Leak" style="color:var(--green)">-</div><div class="lbl">Komşu Sızıntı Riski</div></div>
+  </div>
+</div>
+
+<!-- BÖLÜM 4: SİMÜLASYON 2 -->
+<h2>4. İnteraktif Simülasyon 2: Boyut Laneti (p &gt; n) — SatCLIP Neden Türkiye'de Çöktü?</h2>
+<div class="sim-box">
+  <p style="margin-top:0">
+    Kendi Colab tablomuzda <code>n ≈ 95</code> satırda <code>SatCLIP L40 (256 boyut)</code> Rastgele CV'de <code>MAE=10.2</code> iken
+    Mekânsal Blok CV'de <code>MAE=73.3</code>'e fırladı. Nedenini görmek için <strong>özellik sayısını (p)</strong> artırıp azalt!
+  </p>
+  <div class="sim-controls">
+    <label>Özellik Boyutu (p): <input type="range" id="pSlider" min="2" max="256" value="256" oninput="drawSim2()"> <strong id="pVal">256</strong></label>
+    <label>Eğitim Satır Sayısı (n): <input type="range" id="nSlider" min="60" max="2000" step="20" value="95" oninput="drawSim2()"> <strong id="nVal">95</strong></label>
+  </div>
+  <canvas id="sim2Canvas" width="880" height="260"></canvas>
+  <div class="metrics-row">
+    <div class="metric-pill"><div class="val" id="s2Ratio">-</div><div class="lbl">p / n Oranı (1'i geçerse tehlike!)</div></div>
+    <div class="metric-pill"><div class="val" id="s2Rand" style="color:var(--accent)">-</div><div class="lbl">Tahmini Rastgele CV Hatası</div></div>
+    <div class="metric-pill"><div class="val" id="s2Spat" style="color:var(--red)">-</div><div class="lbl">Tahmini Mekânsal CV Hatası</div></div>
+    <div class="metric-pill"><div class="val" id="s2State">-</div><div class="lbl">Durum</div></div>
+  </div>
+</div>
+
+<!-- BÖLÜM 5: SİMÜLASYON 3 -->
+<h2>5. İnteraktif Simülasyon 3: Conformal Prediction (Belirsizlik Bandı &amp; Dağılım Kayması)</h2>
+<div class="sim-box">
+  <p style="margin-top:0">
+    Hedef hata oranı <code>α</code> değerini değiştir. <code>α = 0.10</code> → %90 kapsama hedefi demektir.
+    Sonra <strong>Dağılım Kayması (Yeni Bölge)</strong> düğmesine basıp gerçek kapsamanın (Coverage) neden %90'ın altına düşebildiğini izle!
+  </p>
+  <div class="sim-controls">
+    <label>Hedef Risk (α): <input type="range" id="alphaSlider" min="5" max="35" value="10" oninput="drawSim3()"> <strong id="alphaVal">0.10 (%90 hedef)</strong></label>
+    <button id="btnShiftOff" class="active" onclick="setShift(false)">Aynı Bölge (Exchangeable)</button>
+    <button id="btnShiftOn" onclick="setShift(true)">Yeni Bölge (Distribution Shift!)</button>
+  </div>
+  <canvas id="sim3Canvas" width="880" height="260"></canvas>
+  <div class="metrics-row">
+    <div class="metric-pill"><div class="val" id="s3Target">90%</div><div class="lbl">Hedef Kapsama (1 - α)</div></div>
+    <div class="metric-pill"><div class="val" id="s3Emp">-</div><div class="lbl">Gerçekleşen Kapsama</div></div>
+    <div class="metric-pill"><div class="val" id="s3Width" style="color:var(--amber)">-</div><div class="lbl">Aralık Genişliği (2·q̂)</div></div>
+  </div>
+</div>
+
+<!-- BÖLÜM 6: KENDİ SONUÇLARIMIZ -->
+<h2>6. Senin Gerçek Colab Sonuçlarının Özeti (Neyi Kanıtladık?)</h2>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Bölünme</th><th>Model &amp; Mod</th><th>MAE</th><th>R²</th><th>%90 Kapsama</th><th>Ne Anlama Geliyor?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Rastgele CV</td><td>Ridge + SatCLIP</td><td>10.24</td><td><strong>+0.982</strong></td><td>1.000</td><td>Sahte zafer! Komşu illeri ezberledi.</td></tr>
+      <tr><td>Mekânsal CV (35 km)</td><td>Ridge + SatCLIP</td><td>73.32</td><td><strong style="color:#fb7185">-2.156</strong></td><td>1.000</td><td>p=256 &gt; n=95 yüzünden yeni bölgede çöktü!</td></tr>
+      <tr><td>Mekânsal CV (35 km)</td><td>TabPFN v2 + SatCLIP</td><td>57.32</td><td><strong style="color:#fb7185">-0.990</strong></td><td><strong style="color:#fbbf24">0.763</strong></td><td>Dağılım kayması Conformal %90 kapsamayı bozdu!</td></tr>
+      <tr><td>Mekânsal CV (35 km)</td><td><strong>TabPFN v2 + Raw Coords</strong></td><td><strong>27.76</strong></td><td><strong style="color:#34d399">+0.667</strong></td><td>1.000</td><td>Küçük veride pürüzsüz fiziksel hedefte gerçek kazanan!</td></tr>
+    </tbody>
+  </table>
+  <div class="good">
+    <strong>🎯 LinkedIn'de Neden Bu Hikâye Herkesi Durdurur?</strong><br>
+    Çünkü 100 öğrenciden 99'u ilk satırdaki <code>R² = 0.982</code>'yi paylaşıp geçer. Sen ise
+    <strong>"Rastgele CV'nin nasıl yalan söylediğini, foundation modelin küçük veride ne zaman başarısız olduğunu ve bunu PCA + büyük veri (California Housing) ile nasıl test ettiğini"</strong> gösteren dürüst bir mühendislik raporu sunuyorsun!
+  </div>
+</div>
+
+<!-- BÖLÜM 7: TAKILABİLECEĞİN 10 YER -->
+<h2>7. Takılabileceğin 10 Kritik Soru &amp; Mülakat Cevapları (Tıkla &amp; Aç)</h2>
+
+<details>
+  <summary>1. "Hocam SatCLIP başarısız olduysa proje çöp mü oldu?"</summary>
+  <p><strong>Kesinlikle hayır, tam tersi!</strong> Makine öğrenmesinde amaç bir modeli zorla kazandırmak değil, <em>hangi koşulda hangi modelin çalıştığını kanıtlamaktır</em>. SatCLIP'in <code>n=95, p=256</code> durumunda aşırı öğrendiğini yakalamak ve ardından <code>L10 + PCA</code> ile büyük veri setinde (<code>California Housing, n=20.640</code>) tekrar test etmek kıdemli mühendis refleksidir.</p>
+</details>
+
+<details>
+  <summary>2. "Mekânsal Blok CV'de neden 35 km tampon (buffer) koyduk?"</summary>
+  <p>Blok sınırının 2 km solundaki nokta eğitimde, 2 km sağındaki nokta testte olursa hâlâ yan komşu sayılırlar ve veri sızıntısı devam eder. 35 km tampon koyarak test bloklarına komşu olan eğitim noktalarını çıkarıyoruz; böylece model gerçekten <strong>yabancı bir coğrafyada</strong> test ediliyor.</p>
+</details>
+
+<details>
+  <summary>3. "R² nasıl eksi (-2.15) çıkabiliyor?"</summary>
+  <p><code>R² = 1 - (Model Hatası² / Ortalama Tahmin Hatası²)</code>. Eğer modelinin hata karesi, her noktaya sadece ortalama değeri söyleyen aptal bir modelin hata karesinden büyükse kesir 1'den büyük olur ve <code>R²</code> eksiye düşer. Bu, modelin yeni bölgede aşırı sapma (extrapolation patlaması) yaptığının net kanıtıdır.</p>
+</details>
+
+<details>
+  <summary>4. "TabPFN v2 nasıl eğitim (training) yapmadan tahmin üretiyor?"</summary>
+  <p>TabPFN v2, önceden milyonlarca sentetik tablo üzerinde eğitilmiş bir Transformer'dır. Sen <code>model.fit(X_train, y_train)</code> dediğinde ağırlıkları güncellemez; eğitim satırlarını tıpkı ChatGPT'ye verdiğin bir prompt (bağlam) gibi hafızaya alır ve <code>predict(X_test)</code> anında tek ileri geçişte (<em>In-Context Learning</em>) tahmin üretir.</p>
+</details>
+
+<details>
+  <summary>5. "SatCLIP hiç uydu fotoğrafı indirmeden nasıl 'manzara' biliyor?"</summary>
+  <p>Microsoft, SatCLIP'i eğitirken Sentinel-2 uydu fotoğrafları ile o fotoğrafın koordinatını aynı vektör uzayında eşleştirdi (CLIP yöntemi). Eğitim bittikten sonra ağır fotoğraf kodlayıcısı atıldı; geriye sadece koordinattan o fotoğrafın özetini tahmin eden minik konum ağı kaldı. Biz işte o minik ağı kullanıyoruz.</p>
+</details>
+
+<details>
+  <summary>6. "PCA yaparken neden sadece train verisinde fit_transform yapıp testte sadece transform yapıyoruz?"</summary>
+  <p>Eğer PCA'yı tüm veriye (train + test) birlikte uygularsan, test bölgelerinin koordinat/embedding dağılımı eksen seçimine sızar (veri sızıntısı). Her ön işleme (StandardScaler, PCA, ortalama doldurma) <strong>yalnızca eğitim setinde öğrenilip</strong> test setine uygulanmalıdır.</p>
+</details>
+
+<details>
+  <summary>7. "Conformal Prediction formülündeki q_hat ve (n+1) ne işe yarıyor?"</summary>
+  <p>Kalibrasyon setinde modelin yaptığı mutlak hataları <code>|y_gerçek - y_tahmin|</code> küçükten büyüğe sıralarız. <code>α = 0.10</code> için bu hataların yaklaşık %90'ıncı yüzdelik değerini (<code>q̂</code>) seçeriz. Sonlu örneklem düzeltmesi olan <code>(n+1)/n</code> terimi, kalibrasyon seti küçükken bile matematiksel %90 kapsama garantisinin korunmasını sağlar.</p>
+</details>
+
+<details>
+  <summary>8. "Peki neden Mekânsal CV'de Conformal %90 kapsaması %76.3'e düştü?"</summary>
+  <p>Split Conformal'ın matematiksel garantisi, kalibrasyon ve test verisinin <strong>aynı dağılımdan / değiştirilebilir (exchangeable)</strong> olması varsayımına dayanır. Yeni ve farklı bir coğrafi bölgeye geçince dağılım kayması (<em>distribution shift</em>) yaşanır ve garanti düşer. Bunu dürüstçe raporlamak mülakatta devasa artı puan kazandırır.</p>
+</details>
+
+<details>
+  <summary>9. "Neden hem Türkiye hem California Housing veri setini kullanıyoruz?"</summary>
+  <p>İki zıt uçtaki rejimi kıyaslamak için: Türkiye verimiz <strong>küçük veri + pürüzsüz fiziksel hedef</strong> (<code>n=162</code>, güneş radyasyonu). California Housing ise <strong>büyük veri + karmaşık kentsel/arazi hedefi</strong> (<code>n=20.640</code>, konut değeri). Böylece "SatCLIP ne zaman kaybeder, ne zaman kazanır?" sorusunu tek bir veri setine hapsolmadan cevaplıyoruz.</p>
+</details>
+
+<details>
+  <summary>10. "Mülakatta 'Sen bu projenin neresini kendin düşündün?' derlerse ne diyeceğim?"</summary>
+  <p>"Önce basit bir Rastgele CV ile başlayıp 0.98 R² gördüm ama bunun komşu illerden gelen mekânsal sızıntı olacağından şüphelendim. 35 km tamponlu Mekânsal Blok CV kurunca SatCLIP L40'ın küçük veride (p&gt;n) çöktüğünü keşfettim; ardından L10+PCA sıkıştırmasını ve büyük veri seti (California Housing) kıyasını tasarlayıp Conformal belirsizliğin dağılım kaymasındaki sınırını ölçtüm" diyeceksin. Bu cümle doğrudan kıdemli mühendis düzeyindedir.</p>
+</details>
+
+</div>
+
+<script>
+// ================= SIM 1: SPATIAL LEAKAGE =================
+let splitMode = 'random';
+const pts1 = [];
+for (let i = 0; i < 140; i++) {
+  pts1.push({ x: 40 + ((i * 73) % 800) + ((i * 19) % 23 - 11), y: 30 + ((i * 47) % 260) + ((i * 13) % 19 - 9) });
+}
+function setSplitMode(m) {
+  splitMode = m;
+  document.getElementById('btnRand').classList.toggle('active', m === 'random');
+  document.getElementById('btnSpatial').classList.toggle('active', m === 'spatial');
+  drawSim1();
+}
+function drawSim1() {
+  const c = document.getElementById('sim1Canvas'), ctx = c.getContext('2d');
+  const bufKm = +document.getElementById('bufSlider').value;
+  document.getElementById('bufVal').textContent = bufKm + ' km';
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  // Grid lines
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let gx = 0; gx <= c.width; gx += 176) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke(); }
+  for (let gy = 0; gy <= c.height; gy += 106) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke(); }
+
+  const testPts = [], candTrain = [];
+  pts1.forEach((p, idx) => {
+    let isTest = splitMode === 'random' ? (idx % 5 === 0) : (p.x >= 528 && p.x <= 704 && p.y >= 106 && p.y <= 212);
+    if (isTest) testPts.push(p); else candTrain.push(p);
+  });
+
+  const bufPx = bufKm * 1.1;
+  let trainCnt = 0, dropCnt = 0, leakLinks = 0;
+
+  if (splitMode === 'spatial') {
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.12)';
+    ctx.fillRect(528, 106, 176, 106);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(528 - bufPx, 106 - bufPx, 176 + 2*bufPx, 106 + 2*bufPx);
+    ctx.setLineDash([]);
+  }
+
+  candTrain.forEach(p => {
+    let minD = 9999, nearest = null;
+    testPts.forEach(t => {
+      const d = Math.hypot(p.x - t.x, p.y - t.y);
+      if (d < minD) { minD = d; nearest = t; }
+    });
+    const dropped = (splitMode === 'spatial' && minD < bufPx);
+    if (dropped) {
+      dropCnt++;
+      ctx.fillStyle = '#475569';
+    } else {
+      trainCnt++;
+      ctx.fillStyle = '#38bdf8';
+      if (minD < 45) {
+        leakLinks++;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nearest.x, nearest.y); ctx.stroke();
+      }
+    }
+    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2); ctx.fill();
+  });
+
+  testPts.forEach(t => {
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.arc(t.x, t.y, 6, 0, Math.PI*2); ctx.fill();
+  });
+
+  document.getElementById('s1Train').textContent = trainCnt;
+  document.getElementById('s1Drop').textContent = dropCnt;
+  document.getElementById('s1Test').textContent = testPts.length;
+  const leakEl = document.getElementById('s1Leak');
+  leakEl.textContent = leakLinks > 10 ? 'ÇOK YÜKSEK (' + leakLinks + ')' : (leakLinks > 0 ? 'ORTA (' + leakLinks + ')' : 'SIFIR ✓');
+  leakEl.style.color = leakLinks > 10 ? '#fb7185' : (leakLinks > 0 ? '#fbbf24' : '#34d399');
+}
+
+// ================= SIM 2: CURSE OF DIMENSIONALITY =================
+function drawSim2() {
+  const p = +document.getElementById('pSlider').value;
+  const n = +document.getElementById('nSlider').value;
+  document.getElementById('pVal').textContent = p;
+  document.getElementById('nVal').textContent = n;
+  const ratio = p / n;
+
+  const c = document.getElementById('sim2Canvas'), ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  // Plot curves for p from 2 to 256 at current n
+  const randErr = (pp) => Math.max(8, 30 - 19 * Math.min(1, Math.log(pp+1)/Math.log(60)));
+  const spatErr = (pp) => {
+    const r = pp / n;
+    const signalGain = 14 * (1 - Math.exp(-pp / 12));
+    const overfitPenalty = 55 * Math.pow(Math.max(0, r - 0.15), 1.35);
+    return Math.min(160, Math.max(14, 38 - signalGain + overfitPenalty));
+  };
+
+  const toX = pp => 55 + ((pp - 2) / 254) * (c.width - 90);
+  const toY = err => c.height - 35 - (err / 165) * (c.height - 60);
+
+  // Axes
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(55, 20); ctx.lineTo(55, c.height-35); ctx.lineTo(c.width-25, c.height-35); ctx.stroke();
+
+  // Random CV curve
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let pp = 2; pp <= 256; pp += 2) {
+    const x = toX(pp), y = toY(randErr(pp));
+    pp === 2 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Spatial CV curve
+  ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let pp = 2; pp <= 256; pp += 2) {
+    const x = toX(pp), y = toY(spatErr(pp));
+    pp === 2 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Current p marker
+  const cx = toX(p);
+  ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(cx, 20); ctx.lineTo(cx, c.height-35); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const curR = randErr(p), curS = spatErr(p);
+  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx, toY(curR), 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(cx, toY(curS), 6, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+  ctx.fillText('Mavi: Rastgele CV (hep düşer, yanıltıcı!)', 70, 32);
+  ctx.fillText('Kırmızı: Mekânsal CV (p/n büyüyünce patlar!)', 70, 50);
+
+  document.getElementById('s2Ratio').textContent = ratio.toFixed(2);
+  document.getElementById('s2Rand').textContent = curR.toFixed(1);
+  document.getElementById('s2Spat').textContent = curS.toFixed(1);
+  const st = document.getElementById('s2State');
+  st.textContent = ratio > 1 ? 'AŞIRI ÖĞRENME (p>n)!' : (ratio > 0.25 ? 'RİSKLİ' : 'SAĞLIKLI ✓');
+  st.style.color = ratio > 1 ? '#fb7185' : (ratio > 0.25 ? '#fbbf24' : '#34d399');
+}
+
+// ================= SIM 3: CONFORMAL PREDICTION =================
+let shiftOn = false;
+const testSamples = [];
+for (let i = 0; i < 40; i++) {
+  const noise = Math.sin(i * 1.9) * 18 + Math.cos(i * 3.7) * 12;
+  testSamples.push({ x: i, yBase: 140 + Math.sin(i * 0.22) * 45, noise });
+}
+function setShift(val) {
+  shiftOn = val;
+  document.getElementById('btnShiftOff').classList.toggle('active', !val);
+  document.getElementById('btnShiftOn').classList.toggle('active', val);
+  drawSim3();
+}
+function drawSim3() {
+  const alpha = (+document.getElementById('alphaSlider').value) / 100;
+  document.getElementById('alphaVal').textContent = `${alpha.toFixed(2)} (%${Math.round((1-alpha)*100)} hedef)`;
+  document.getElementById('s3Target').textContent = Math.round((1-alpha)*100) + '%';
+
+  const qHat = Math.max(8, 36 * (1 - alpha * 1.9));
+  const c = document.getElementById('sim3Canvas'), ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const toX = i => 45 + (i / 39) * (c.width - 90);
+  const toY = v => c.height - v;
+
+  // Draw conformal band
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+  ctx.beginPath();
+  testSamples.forEach((s, i) => { const x = toX(i), y = toY(s.yBase + qHat); i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+  for (let i = testSamples.length-1; i >= 0; i--) ctx.lineTo(toX(i), toY(testSamples[i].yBase - qHat));
+  ctx.closePath(); ctx.fill();
+
+  // Mean line
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+  testSamples.forEach((s, i) => { const x = toX(i), y = toY(s.yBase); i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+  ctx.stroke();
+
+  let covered = 0;
+  testSamples.forEach((s, i) => {
+    const shiftBias = shiftOn ? (i > 22 ? 26 : 10) : 0;
+    const yTrue = s.yBase + s.noise + shiftBias;
+    const inside = Math.abs(yTrue - s.yBase) <= qHat;
+    if (inside) covered++;
+    ctx.fillStyle = inside ? '#34d399' : '#fb7185';
+    ctx.beginPath(); ctx.arc(toX(i), toY(yTrue), 5, 0, Math.PI*2); ctx.fill();
+  });
+
+  const covPct = Math.round((covered / testSamples.length) * 100);
+  const empEl = document.getElementById('s3Emp');
+  empEl.textContent = covPct + '%';
+  empEl.style.color = covPct >= Math.round((1-alpha)*100) - 3 ? '#34d399' : '#fb7185';
+  document.getElementById('s3Width').textContent = (2 * qHat).toFixed(1);
+}
+
+drawSim1(); drawSim2(); drawSim3();
+</script>
+</body>
+</html>
